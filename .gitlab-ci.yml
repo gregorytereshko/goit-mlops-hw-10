@@ -1,0 +1,16 @@
+stages:
+  - train
+
+train-model:
+  stage: train
+  image: python:3.11
+  before_script:
+    - pip install awscli
+  script:
+    - echo "🚀 Starting ML pipeline via Step Function"
+    - |
+      aws stepfunctions start-execution \
+        --region us-east-1 \
+        --state-machine-arn arn:aws:states:us-east-1:019959576624:stateMachine:MLOpsPipeline \
+        --name "train-$(date +%s)" \
+        --input "{\"source\":\"gitlab-ci\",\"commit\":\"$CI_COMMIT_SHORT_SHA\"}"
